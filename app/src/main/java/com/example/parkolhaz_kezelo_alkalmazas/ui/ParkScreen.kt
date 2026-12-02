@@ -9,12 +9,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -24,7 +26,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.input.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import com.example.parkolhaz_kezelo_alkalmazas.data.ParkingDatabaseHelper
 import com.example.parkolhaz_kezelo_alkalmazas.data.ParkingFeeCalculator
@@ -44,9 +45,11 @@ fun ParkScreen(modifier: Modifier = Modifier) {
     var success by remember { mutableStateOf<String?>(null) }
     var cars by remember { mutableStateOf(db.getActiveCars()) }
 
-    Column(modifier = modifier.fillMaxWidth().padding(16.dp)) {
-        success?.let { Text(it, color = MaterialTheme.colorScheme.primary) }
+    LaunchedEffect(Unit) {
+        cars = db.getActiveCars()
+    }
 
+    Column(modifier = modifier.fillMaxWidth().padding(16.dp)) {
         Card(Modifier.fillMaxWidth()) {
             Row(
                 Modifier.fillMaxWidth().padding(16.dp),
@@ -54,28 +57,33 @@ fun ParkScreen(modifier: Modifier = Modifier) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column {
-                    Text("Jelenleg parkoló autók")
+                    Text("Jelenleg parkoló autók száma", style = MaterialTheme.typography.titleMedium)
                     Text("${cars.size} autó", style = MaterialTheme.typography.headlineMedium)
                 }
-                Text("${settings.hourlyRate} Ft/óra")
+                Text("${settings.hourlyRate} Ft/óra", style = MaterialTheme.typography.bodyLarge)
             }
         }
 
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(16.dp))
+
         OutlinedTextField(
             value = plate,
             onValueChange = {
                 plate = it.uppercase(Locale.getDefault())
                 error = null
+                success = null
             },
-            label = { Text("Rendszám") },
+            label = { Text("Autó rendszáma") },
+            placeholder = { Text("pl. ABC-123") },
             singleLine = true,
             isError = error != null,
             supportingText = { error?.let { Text(it) } },
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
             modifier = Modifier.fillMaxWidth()
         )
+
         Spacer(Modifier.height(8.dp))
+
         Button(
             onClick = {
                 val p = plate.trim()
@@ -85,7 +93,7 @@ fun ParkScreen(modifier: Modifier = Modifier) {
                         success = null
                     }
                     db.isPlateParked(p) -> {
-                        error = "Ez az autó már parkol!"
+                        error = "Ez a rendszám már parkol az aktív parkolások között!"
                         success = null
                     }
                     else -> {
@@ -98,12 +106,22 @@ fun ParkScreen(modifier: Modifier = Modifier) {
                 }
             },
             modifier = Modifier.fillMaxWidth()
-        ) { Text("Behajtás") }
+        ) {
+            Text("Behajtás")
+        }
+
+        success?.let {
+            Spacer(Modifier.height(8.dp))
+            Text(it, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodyMedium)
+        }
 
         Spacer(Modifier.height(16.dp))
-        Text("Aktív parkolások", style = MaterialTheme.typography.titleMedium)
+        Text("Aktívan parkoló autók", style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(8.dp))
-        if (cars.isEmpty()) Text("Nincs parkoló autó.")
+
+        if (cars.isEmpty()) {
+            Text("Jelenleg nincs parkoló autó.", style = MaterialTheme.typography.bodyMedium)
+        }
 
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(cars, key = { it.id }) { car ->
@@ -115,19 +133,21 @@ fun ParkScreen(modifier: Modifier = Modifier) {
                     ) {
                         Column {
                             Text(car.plate, style = MaterialTheme.typography.titleMedium)
-                            Text("Érkezés: ${df.format(Date(car.arrivalTime))}")
+                            Text("Érkezés: ${df.format(Date(car.arrivalTime))}", style = MaterialTheme.typography.bodySmall)
                         }
                         Button(onClick = {
                             val now = System.currentTimeMillis()
-                            val parked = now - car.arrivalTime
-                            val fee = ParkingFeeCalculator.calculateFee(parked, settings.hourlyRate)
+                            val parkedMillis = now - car.arrivalTime
+                            val fee = ParkingFeeCalculator.calculateFee(parkedMillis, settings.hourlyRate)
                             db.recordDeparture(car.id, now, fee)
                             cars = db.getActiveCars()
                             success = null
                             ctx.startActivity(
-                                ReceiptActivity.newIntent(ctx, car.plate, car.arrivalTime, now, parked, fee)
+                                ReceiptActivity.newIntent(ctx, car.plate, car.arrivalTime, now, parkedMillis, fee)
                             )
-                        }) { Text("Távozás") }
+                        }) {
+                            Text("Távozás")
+                        }
                     }
                 }
             }

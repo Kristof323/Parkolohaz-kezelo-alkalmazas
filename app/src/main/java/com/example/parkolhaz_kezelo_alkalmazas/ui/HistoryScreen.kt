@@ -12,6 +12,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -32,10 +33,14 @@ fun HistoryScreen(modifier: Modifier = Modifier) {
     val df = remember { SimpleDateFormat("yyyy.MM.dd HH:mm", Locale.getDefault()) }
     var history by remember { mutableStateOf(db.getHistory()) }
 
+    LaunchedEffect(Unit) {
+        history = db.getHistory()
+    }
+
     Column(modifier = modifier.fillMaxWidth().padding(16.dp)) {
         Text("Előzmények", style = MaterialTheme.typography.titleLarge)
         if (history.isEmpty()) {
-            Text("Még nincs távozott autó.", modifier = Modifier.padding(top = 12.dp))
+            Text("Még nincs távozott autó az előzményekben.", modifier = Modifier.padding(top = 12.dp))
         }
         LazyColumn(
             modifier = Modifier.padding(top = 12.dp),
@@ -50,14 +55,16 @@ fun HistoryScreen(modifier: Modifier = Modifier) {
                     ) {
                         Column(Modifier.weight(1f)) {
                             Text(rec.plate, style = MaterialTheme.typography.titleMedium)
-                            Text("Érkezés: ${df.format(Date(rec.arrivalTime))}")
-                            Text("Távozás: ${rec.departureTime?.let { df.format(Date(it)) } ?: "-"}")
-                            Text("Fizetett: ${rec.fee ?: 0} Ft")
+                            Text("Érkezés: ${df.format(Date(rec.arrivalTime))}", style = MaterialTheme.typography.bodySmall)
+                            Text("Távozás: ${rec.departureTime?.let { df.format(Date(it)) } ?: "-"}", style = MaterialTheme.typography.bodySmall)
+                            Text("Kifizetett összeg: ${rec.fee ?: 0} Ft", style = MaterialTheme.typography.bodyMedium)
                         }
                         OutlinedButton(onClick = {
                             db.deleteHistoryRecord(rec.id)
                             history = db.getHistory()
-                        }) { Text("Törlés") }
+                        }) {
+                            Text("Törlés")
+                        }
                     }
                 }
             }

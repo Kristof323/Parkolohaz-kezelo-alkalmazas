@@ -19,7 +19,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.example.parkolhaz_kezelo_alkalmazas.MainActivity
 import com.example.parkolhaz_kezelo_alkalmazas.data.ParkingFeeCalculator
 import com.example.parkolhaz_kezelo_alkalmazas.ui.theme.ParkolóhazkezeloalkalmazasTheme
 import java.text.SimpleDateFormat
@@ -45,26 +44,25 @@ class ReceiptActivity : ComponentActivity() {
                                 Text("Fizetési bizonylat", style = MaterialTheme.typography.headlineMedium)
                                 Spacer(Modifier.height(8.dp))
                                 HorizontalDivider()
-                                Spacer(Modifier.height(8.dp))
-                                Text("Rendszám: $plate")
-                                Text("Érkezés: ${df.format(Date(arrival))}")
-                                Text("Távozás: ${df.format(Date(departure))}")
-                                Text("Parkolási idő: ${ParkingFeeCalculator.formatDuration(parked)}")
-                                Spacer(Modifier.height(8.dp))
+                                Spacer(Modifier.height(12.dp))
+                                Text("Autó rendszáma: $plate", style = MaterialTheme.typography.titleMedium)
+                                Spacer(Modifier.height(4.dp))
+                                Text("Érkezés időpontja: ${df.format(Date(arrival))}", style = MaterialTheme.typography.bodyMedium)
+                                Text("Távozás időpontja: ${df.format(Date(departure))}", style = MaterialTheme.typography.bodyMedium)
+                                Text("Parkolási idő: ${ParkingFeeCalculator.formatDuration(parked)}", style = MaterialTheme.typography.bodyMedium)
+                                Spacer(Modifier.height(12.dp))
+                                HorizontalDivider()
+                                Spacer(Modifier.height(12.dp))
                                 Text("Fizetendő összeg: $fee Ft", style = MaterialTheme.typography.titleLarge)
                             }
                         }
-                        Spacer(Modifier.height(16.dp))
+                        Spacer(Modifier.height(24.dp))
                         Button(
-                            onClick = {
-                                startActivity(
-                                    Intent(this@ReceiptActivity, MainActivity::class.java)
-                                        .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                                )
-                                finish()
-                            },
+                            onClick = { finish() },
                             modifier = Modifier.fillMaxWidth()
-                        ) { Text("Vissza a parkolóhoz") }
+                        ) {
+                            Text("Vissza a parkolóhoz")
+                        }
                     }
                 }
             }

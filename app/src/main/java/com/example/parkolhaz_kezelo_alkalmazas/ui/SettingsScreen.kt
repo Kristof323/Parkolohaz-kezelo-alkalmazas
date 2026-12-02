@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -16,7 +17,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.input.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 
@@ -32,7 +32,7 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
     Column(modifier = modifier.fillMaxWidth().padding(16.dp)) {
         Text("Beállítások", style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(12.dp))
-        Text("Jelenlegi óradíj: $current Ft/óra")
+        Text("Jelenlegi óradíj: $current Ft/óra", style = MaterialTheme.typography.bodyLarge)
         Spacer(Modifier.height(12.dp))
         OutlinedTextField(
             value = input,
@@ -58,14 +58,16 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                     settings.hourlyRate = v
                     current = v
                     input = v.toString()
-                    info = "Mentve. A következő távozástól érvényes."
+                    info = "Mentve. Az új óradíj a következő távozástól érvényes."
                 }
             },
             modifier = Modifier.fillMaxWidth()
-        ) { Text("Mentés") }
+        ) {
+            Text("Mentés")
+        }
         info?.let {
             Spacer(Modifier.height(8.dp))
-            Text(it, color = MaterialTheme.colorScheme.primary)
+            Text(it, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodyMedium)
         }
     }
 }
